@@ -72,14 +72,11 @@ class AplicacionEstacionamiento(tk.Tk):
         self._construir_tab_historial()
         self._construir_tab_reportes()
 
-    # -------------------------------------------------------------------------
-    # PESTAÑA 1: INGRESOS, SALIDAS Y VEHÍCULOS PRESENTES
-    # -------------------------------------------------------------------------
     def _construir_tab_operaciones(self) -> None:
         panel_forms = ttk.Frame(self.tab_operaciones)
         panel_forms.pack(fill="x", pady=(0, 10))
 
-        # Formulario de Ingreso
+       
         frame_ing = ttk.LabelFrame(panel_forms, text="Registrar Ingreso", padding=10)
         frame_ing.pack(side="left", fill="both", expand=True, padx=(0, 6))
 
@@ -114,7 +111,7 @@ class AplicacionEstacionamiento(tk.Tk):
             row=3, column=0, columnspan=2, sticky="w", pady=(8, 0)
         )
 
-        # Formulario de Salida
+  
         frame_sal = ttk.LabelFrame(panel_forms, text="Registrar Salida y Cobro", padding=10)
         frame_sal.pack(side="left", fill="both", expand=True, padx=(6, 0))
 
@@ -137,7 +134,6 @@ class AplicacionEstacionamiento(tk.Tk):
             row=3, column=0, columnspan=2, sticky="w", pady=(28, 0)
         )
 
-        # Tabla de vehículos actualmente dentro
         frame_presentes = ttk.LabelFrame(
             self.tab_operaciones, text="Vehículos Actualmente Dentro del Estacionamiento", padding=10
         )
@@ -156,9 +152,6 @@ class AplicacionEstacionamiento(tk.Tk):
         self.tree_presentes.pack(fill="both", expand=True)
         self.tree_presentes.bind("<<TreeviewSelect>>", self._seleccionar_presente)
 
-    # -------------------------------------------------------------------------
-    # PESTAÑA 2: REGISTRO Y CONSULTA DE VEHÍCULOS
-    # -------------------------------------------------------------------------
     def _construir_tab_vehiculos(self) -> None:
         frame_form = ttk.LabelFrame(self.tab_vehiculos, text="Registrar Nuevo Vehículo", padding=10)
         frame_form.pack(fill="x", pady=(0, 10))
@@ -183,7 +176,7 @@ class AplicacionEstacionamiento(tk.Tk):
             row=0, column=4, rowspan=2, padx=12
         )
 
-        # Buscador y tabla
+      
         frame_lista = ttk.LabelFrame(self.tab_vehiculos, text="Consultar Vehículos Registrados", padding=10)
         frame_lista.pack(fill="both", expand=True)
 
@@ -212,9 +205,6 @@ class AplicacionEstacionamiento(tk.Tk):
             self.tree_vehiculos.column(col, width=ancho, anchor="w" if col != "patente" else "center")
         self.tree_vehiculos.pack(fill="both", expand=True)
 
-    # -------------------------------------------------------------------------
-    # PESTAÑA 3: SUSCRIPCIONES MENSUALES
-    # -------------------------------------------------------------------------
     def _construir_tab_suscripciones(self) -> None:
         frame_susc = ttk.LabelFrame(
             self.tab_suscripciones, text="Contratar Suscripción Mensual (30 días consecutivos)", padding=12
@@ -240,9 +230,7 @@ class AplicacionEstacionamiento(tk.Tk):
             frame_susc, text="Contratar y Registrar Pago Mensual", command=self._accion_contratar_suscripcion
         ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
 
-    # -------------------------------------------------------------------------
-    # PESTAÑA 4: HISTORIAL DE ESTADÍAS Y PAGOS (CON FILTROS)
-    # -------------------------------------------------------------------------
+ 
     def _construir_tab_historial(self) -> None:
         frame_filtros = ttk.LabelFrame(self.tab_historial, text="Filtros de Búsqueda", padding=8)
         frame_filtros.pack(fill="x", pady=(0, 8))
@@ -269,7 +257,6 @@ class AplicacionEstacionamiento(tk.Tk):
         ttk.Button(frame_filtros, text="Aplicar Filtros", command=self._refrescar_historiales).pack(side="left", padx=4)
         ttk.Button(frame_filtros, text="Limpiar", command=self._limpiar_filtros_historial).pack(side="left")
 
-        # Sub-tabla Estadías
         frame_est = ttk.LabelFrame(self.tab_historial, text="Historial de Estadías", padding=8)
         frame_est.pack(fill="both", expand=True, pady=(0, 6))
 
@@ -288,7 +275,6 @@ class AplicacionEstacionamiento(tk.Tk):
             self.tree_estadias.column(col, width=w, anchor="center")
         self.tree_estadias.pack(fill="both", expand=True)
 
-        # Sub-tabla Pagos
         frame_pag = ttk.LabelFrame(self.tab_historial, text="Historial de Pagos Registrados", padding=8)
         frame_pag.pack(fill="both", expand=True)
 
@@ -306,9 +292,6 @@ class AplicacionEstacionamiento(tk.Tk):
             self.tree_pagos.column(col, width=w, anchor="center")
         self.tree_pagos.pack(fill="both", expand=True)
 
-    # -------------------------------------------------------------------------
-    # PESTAÑA 5: REPORTE DE RECAUDACIÓN
-    # -------------------------------------------------------------------------
     def _construir_tab_reportes(self) -> None:
         frame_ctrl = ttk.LabelFrame(
             self.tab_reportes, text="Parámetros del Período (según fecha de registro del pago)", padding=10
@@ -334,7 +317,7 @@ class AplicacionEstacionamiento(tk.Tk):
             ),
         ).pack(side="left")
 
-        # Tarjetas de resumen
+       
         frame_resumen = ttk.LabelFrame(self.tab_reportes, text="Resumen Consolidado", padding=12)
         frame_resumen.pack(fill="x", pady=(0, 10))
 
@@ -368,9 +351,7 @@ class AplicacionEstacionamiento(tk.Tk):
             self.tree_reporte.column(col, width=w, anchor="center")
         self.tree_reporte.pack(fill="both", expand=True)
 
-    # -------------------------------------------------------------------------
-    # ACCIONES Y ACTUALIZACIÓN DE INTERFAZ
-    # -------------------------------------------------------------------------
+  
     @staticmethod
     def _poner_fecha_actual(entry: ttk.Entry) -> None:
         entry.delete(0, tk.END)
