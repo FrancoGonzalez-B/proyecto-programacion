@@ -4,7 +4,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 
 def _parsear_fecha(valor: Any) -> datetime:
-    """Función auxiliar pura para normalizar fechas ISO o objetos datetime."""
+   
     if isinstance(valor, datetime):
         return valor
     return datetime.fromisoformat(str(valor))
@@ -17,10 +17,7 @@ def filtrar_pagos(
     modalidad: Optional[str] = None,
     patente: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """
-    FUNCIÓN PURA: Filtra registros de pagos por fecha de registro, modalidad y patente.
-    No modifica la colección original ni consulta estado externo.
-    """
+
     patente_norm = patente.strip().upper() if patente else None
     modalidad_norm = modalidad.strip().lower() if modalidad and modalidad.lower() != "todas" else None
 
@@ -41,9 +38,7 @@ def filtrar_estadias(
     modalidad: Optional[str] = None,
     patente: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """
-    FUNCIÓN PURA: Filtra el historial de estadías por patente, modalidad y rango de fechas.
-    """
+
     patente_norm = patente.strip().upper() if patente else None
     modalidad_norm = modalidad.strip().lower() if modalidad and modalidad.lower() != "todas" else None
 
@@ -62,13 +57,9 @@ def resumir_recaudacion(
     fecha_inicio: Optional[datetime] = None,
     fecha_fin: Optional[datetime] = None,
 ) -> Dict[str, Any]:
-    """
-    FUNCIÓN PURA: Calcula el total recaudado y su desglose por modalidad en un período,
-    evaluando la fecha de registro de cada pago y evitando duplicar pagos mensuales.
-    """
+ 
     pagos_periodo = filtrar_pagos(pagos, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin)
 
-    # Deduplicación defensiva por id_pago (garantiza que cada pago mensual se cuente una sola vez)
     ids_vistos = set()
     pagos_unicos = []
     for p in pagos_periodo:
@@ -78,7 +69,6 @@ def resumir_recaudacion(
                 ids_vistos.add(id_p)
             pagos_unicos.append(p)
 
-    # Uso de filter + lambda + reduce para acumular cada modalidad
     sumar_montos: Callable[[Iterable[Dict[str, Any]]], int] = lambda coleccion: reduce(
         lambda acc, item: acc + int(item["monto"]),
         coleccion,
@@ -107,10 +97,7 @@ def resumir_recaudacion(
 
 
 def transformar_pagos_a_filas(pagos: Iterable[Dict[str, Any]]) -> List[Tuple[Any, ...]]:
-    """
-    FUNCIÓN PURA: Transforma diccionarios de pagos en tuplas listas para Treeview (Tkinter)
-    utilizando map y lambda.
-    """
+
     formatear: Callable[[Dict[str, Any]], Tuple[Any, ...]] = lambda p: (
         p.get("id_pago", "-"),
         p.get("patente", ""),
@@ -123,9 +110,7 @@ def transformar_pagos_a_filas(pagos: Iterable[Dict[str, Any]]) -> List[Tuple[Any
 
 
 def transformar_estadias_a_filas(estadias: Iterable[Dict[str, Any]]) -> List[Tuple[Any, ...]]:
-    """
-    FUNCIÓN PURA: Transforma diccionarios de estadías en tuplas para la tabla de historial.
-    """
+ 
     formatear: Callable[[Dict[str, Any]], Tuple[Any, ...]] = lambda e: (
         e.get("id_estadia", "-"),
         e.get("patente", ""),
