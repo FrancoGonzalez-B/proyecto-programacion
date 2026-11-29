@@ -28,28 +28,25 @@ class ServicioEstacionamientoSimulado:
         self._cargar_datos_ejemplo()
 
     def _cargar_datos_ejemplo(self) -> None:
-        # Vehículos de ejemplo
+   
         self.registrar_vehiculo("ABCD12", "Camila Soto", "+56911112222", "camila@uct.cl")
         self.registrar_vehiculo("EFGH34", "Matías Rivas", "+56933334444", "matias@uct.cl")
         self.registrar_vehiculo("IJKL56", "Valentina Muñoz", "+56955556666", "vale@uct.cl")
         self.registrar_vehiculo("MNOP78", "Diego Herrera", "+56977778888", "diego@uct.cl")
 
-        # 1) Suscripción mensual vigente (01 nov 2026 al 01 dic 2026) con 2 estadías cubiertas ($0)
         self.contratar_suscripcion("ABCD12", datetime(2026, 11, 1, 8, 0))
         self.registrar_ingreso("ABCD12", None, datetime(2026, 11, 5, 9, 0))
         self.registrar_salida("ABCD12", datetime(2026, 11, 5, 14, 30))
         self.registrar_ingreso("ABCD12", None, datetime(2026, 11, 10, 10, 0))
         self.registrar_salida("ABCD12", datetime(2026, 11, 10, 18, 0))
 
-        # 2) Estadía finalizada por minuto (1 min 10 seg -> cobra 2 min = $60)
+    
         self.registrar_ingreso("EFGH34", "minuto", datetime(2026, 11, 12, 11, 0, 0))
         self.registrar_salida("EFGH34", datetime(2026, 11, 12, 11, 1, 10))
 
-        # 3) Estadía finalizada diaria (24h 1m -> cobra 2 días = $24.000)
         self.registrar_ingreso("IJKL56", "diaria", datetime(2026, 11, 15, 8, 0))
         self.registrar_salida("IJKL56", datetime(2026, 11, 16, 8, 1))
 
-        # 4) Vehículo actualmente dentro del estacionamiento
         self.registrar_ingreso("MNOP78", "minuto", datetime(2026, 11, 28, 20, 15))
 
     @staticmethod
@@ -65,7 +62,7 @@ class ServicioEstacionamientoSimulado:
                 return s
         return None
 
-    # --- OPERACIONES DEL CONTRATO ---
+  
 
     def registrar_vehiculo(self, patente: str, nombre_responsable: str, telefono: str, correo: str = "") -> Dict[str, Any]:
         pat = self._normalizar_patente(patente)
@@ -192,7 +189,7 @@ class ServicioEstacionamientoSimulado:
         elif activa["modalidad"] == "minuto":
             monto = minutos_totales * self.TARIFA_MINUTO
             duracion_txt = f"{minutos_totales} min"
-        else:  # diaria
+        else:  
             dias = max(1, math.ceil(segundos / 86400.0))
             monto = dias * self.TARIFA_DIARIA
             duracion_txt = f"{dias} día(s)"
