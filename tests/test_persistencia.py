@@ -185,6 +185,108 @@ class TestPersistencia(unittest.TestCase):
             self.vehiculo.responsable,
         )
 
+    def test_listar_vehiculos_vacio(self):
+        repositorio_vacio = RepositorioSQLite(":memory:")
+
+        try:
+            self.assertEqual(
+                repositorio_vacio.listar_vehiculos(),
+                [],
+            )
+
+        finally:
+            repositorio_vacio.cerrar()
+
+    def test_listar_vehiculos_registrados(self):
+        segundo = Vehiculo(
+            "EFGH34",
+            "Segundo usuario",
+            "segundo@example.com",
+        )
+
+        tercero = Vehiculo(
+            "IJKL56",
+            "Tercer usuario",
+            "tercero@example.com",
+        )
+
+        self.repositorio.guardar_vehiculo(segundo)
+        self.repositorio.guardar_vehiculo(tercero)
+
+        resultado = self.repositorio.listar_vehiculos()
+
+        self.assertEqual(len(resultado), 3)
+
+        esperados = {
+            vehiculo.patente: (
+                vehiculo.responsable,
+                vehiculo.contacto,
+            )
+            for vehiculo in (
+                self.vehiculo,
+                segundo,
+                tercero,
+            )
+        }
+
+        for vehiculo in resultado:
+            self.assertIsInstance(vehiculo, Vehiculo)
+
+        recuperados = {
+            vehiculo.patente: (
+                vehiculo.responsable,
+                vehiculo.contacto,
+            )
+            for vehiculo in resultado
+        }
+
+        self.assertEqual(recuperados, esperados)
+
+    def test_listar_vehiculos_ordenados_por_patente(self):
+        for patente in ("ZZZZ99", "AAAA01"):
+            self.repositorio.guardar_vehiculo(
+                Vehiculo(
+                    patente,
+                    "Usuario de prueba",
+                    "usuario@example.com",
+                )
+            )
+
+        resultado = self.repositorio.listar_vehiculos()
+
+        self.assertEqual(
+            [vehiculo.patente for vehiculo in resultado],
+            ["AAAA01", "ABCD12", "ZZZZ99"],
+        )
+
+    def test_listar_vehiculos_entidades_independientes(self):
+        resultado = self.repositorio.listar_vehiculos()
+
+        self.assertEqual(len(resultado), 1)
+
+        recuperado = resultado[0]
+
+        recuperado.responsable = "Nombre modificado"
+        recuperado.contacto = "modificado@example.com"
+
+        original = self.repositorio.buscar_vehiculo(
+            self.patente
+        )
+
+        self.assertIsNotNone(original)
+
+        self.assertEqual(
+            original.responsable,
+            self.vehiculo.responsable,
+        )
+
+        self.assertEqual(
+            original.contacto,
+            self.vehiculo.contacto,
+        )
+
+        self.assertIsNot(recuperado, original)
+
     def test_abrir_y_buscar_estadia_activa(self):
         self.crear_estadia()
 

@@ -155,6 +155,7 @@ classDiagram
         -fabrica_sesiones
         +guardar_vehiculo()
         +buscar_vehiculo()
+        +listar_vehiculos()
         +buscar_estadia_activa()
         +abrir_estadia()
         +cerrar_estadia()
@@ -293,8 +294,16 @@ from persistencia.repositorio import RepositorioSQLite
 repositorio = RepositorioSQLite()
 
 try:
+    vehiculos = repositorio.listar_vehiculos()
     presentes = repositorio.listar_presentes()
     pagos = repositorio.listar_pagos()
+
+    for vehiculo in vehiculos:
+        print(
+            vehiculo.patente,
+            vehiculo.responsable,
+            vehiculo.contacto,
+        )
 
     print(presentes)
     print(pagos)
@@ -337,9 +346,14 @@ servicio = ServicioEstacionamiento(
 ```
 
 Las tarifas anteriores corresponden a los valores
-de referencia utilizados en la demostracion.
+definitivos acordados por el equipo:
 
-Las tarifas definitivas deben mantenerse coordinadas
+- Minuto iniciado: $50 CLP.
+- Bloque iniciado de 24 horas: $4.000 CLP.
+- Suscripcion de 30 dias: $35.000 CLP.
+
+Estos valores coinciden con el generador de datos
+de demostracion y deben mantenerse sincronizados
 con la configuracion general del proyecto.
 
 ## 12. Consultas
@@ -347,11 +361,25 @@ con la configuracion general del proyecto.
 El repositorio permite consultar:
 
 - Vehiculos mediante patente normalizada.
+- Todos los vehiculos registrados, ordenados por patente.
 - Estadias activas.
 - Historial de estadias.
 - Estadias cerradas.
 - Suscripciones por vehiculo.
 - Pagos y recaudacion.
+
+El metodo listar_vehiculos() devuelve una lista de
+entidades Vehiculo del dominio, ordenadas de forma
+ascendente por patente.
+
+Si no existen vehiculos registrados, devuelve una
+lista vacia. Las entidades recuperadas son independientes
+de la sesion ORM y sus modificaciones no alteran
+automaticamente los registros almacenados.
+
+Esta consulta permite alimentar la tabla de vehiculos
+registrados de la interfaz Tkinter sin exponer
+directamente los modelos SQLAlchemy.
 
 Los filtros de estadias utilizan la fecha de ingreso.
 Los filtros de pagos utilizan la fecha del pago.
@@ -436,15 +464,22 @@ Pruebas independientes de reportes:
 python -B -m tests.test_reportes
 ```
 
-Resultados verificados durante el desarrollo:
+Resultados verificados durante el desarrollo
+en el entorno temporal de integracion:
 
 | Categoria | Resultado |
 | --- | --- |
 | Modelos ORM | 18 de 18 |
-| Repositorio SQLite | 22 de 22 |
+| Repositorio SQLite | 26 de 26 |
 | Servicio de estacionamiento | 11 de 11 |
-| Suite completa unittest | 51 de 51 |
+| Suite completa unittest | 55 de 55 |
 | Escenarios de reportes | 3 de 3 |
+
+La suite completa finalizo correctamente en 0.162
+segundos, sin fallos ni errores.
+
+Las cuatro pruebas especificas de listar_vehiculos()
+finalizaron correctamente en 0.023 segundos.
 
 Adicionalmente se ejecutaron las 11 pruebas existentes
 del servicio sustituyendo temporalmente el repositorio
@@ -461,6 +496,10 @@ Las pruebas verifican:
 - Prevencion de suscripciones superpuestas.
 - Origen exclusivo de pagos.
 - Independencia de las entidades recuperadas.
+- Listado de vehiculos en una base de datos vacia.
+- Recuperacion de todos los vehiculos registrados.
+- Ordenamiento ascendente por patente.
+- Conservacion de los atributos de los vehiculos.
 - Atomicidad de operaciones compuestas.
 - Rollback ante fallos reales de escritura.
 - Persistencia al cerrar y reabrir SQLite.
@@ -473,8 +512,8 @@ Las pruebas verifican:
 - La creacion automatica de tablas no constituye un
   mecanismo de migracion de esquemas existentes.
 - Las fechas de demostracion son fijas.
-- Las tarifas de demostracion deben coordinarse con
-  las tarifas definitivas del equipo.
+- Las tarifas de demostracion coinciden con las
+  tarifas definitivas acordadas por el equipo.
 - Las consultas devuelven entidades de dominio.
 - La adaptacion definitiva a Tkinter y reportes debe
   respetar el contrato de integracion del equipo.

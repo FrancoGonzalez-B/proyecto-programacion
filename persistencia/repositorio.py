@@ -197,6 +197,20 @@ class RepositorioSQLite:
 
             return self.__convertir_vehiculo(modelo)
 
+    def listar_vehiculos(self) -> list[Vehiculo]:
+        """Recupera todos los vehiculos ordenados por patente."""
+
+        with self.__fabrica_sesiones() as sesion:
+            consulta = (
+                select(ModeloVehiculo)
+                .order_by(ModeloVehiculo.patente)
+            )
+
+            return [
+                self.__convertir_vehiculo(modelo)
+                for modelo in sesion.scalars(consulta)
+            ]
+
     def buscar_estadia_activa(
         self,
         patente: str,
