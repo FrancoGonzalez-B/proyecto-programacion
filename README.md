@@ -8,7 +8,7 @@ Proyecto de Programación 2. La aplicación de escritorio sirve para registrar v
 | --- | --- | --- |
 | Franco González | [@FrancoGonzalez-B](https://github.com/FrancoGonzalez-B) | Reglas de cobro, clases de dominio y servicio de estacionamiento |
 | Gabriel Rivas | [@Nvyffrvn19](https://github.com/Nvyffrvn19) | Base de datos, repositorio SQLite y datos de demostración |
-| Hermo (nombre completo por confirmar) | [@HermoSanMartin](https://github.com/HermoSanMartin) | Ventanas de Tkinter, filtros y reportes |
+| Sebastian SanMartin | [@HermoSanMartin](https://github.com/HermoSanMartin) | Ventanas de Tkinter, filtros y reportes |
 
 ## Tarifas acordadas
 
