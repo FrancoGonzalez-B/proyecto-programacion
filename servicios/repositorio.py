@@ -1,15 +1,30 @@
-"""Contrato provisional para el adaptador SQLite y su doble de prueba."""
+"""Contrato para el adaptador SQLite y su doble de prueba."""
 
 from copy import deepcopy
 from threading import RLock
 from typing import Protocol
 
-from dominio.entidades import Estadia, Pago, Suscripcion, Vehiculo
+from dominio.entidades import (
+    Estadia,
+    Pago,
+    Suscripcion,
+    Vehiculo,
+    normalizar_patente,
+)
 
 
 class RepositorioEstacionamiento(Protocol):
     def guardar_vehiculo(self, vehiculo: Vehiculo) -> None: ...
     def buscar_vehiculo(self, patente: str) -> Vehiculo | None: ...
+
+    def actualizar_vehiculo(
+        self,
+        patente_original: str,
+        vehiculo: Vehiculo,
+    ) -> None: ...
+
+    def eliminar_vehiculo(self, patente: str) -> None: ...
+
     def buscar_estadia_activa(self, patente: str) -> Estadia | None: ...
     def listar_suscripciones(self, patente: str) -> list[Suscripcion]: ...
     def abrir_estadia(self, estadia: Estadia) -> None: ...
@@ -35,6 +50,61 @@ class RepositorioEnMemoria:
     def buscar_vehiculo(self, patente: str) -> Vehiculo | None:
         with self.__bloqueo:
             return deepcopy(self.__vehiculos.get(patente))
+
+    def __tiene_historial(self, patente: str) -> bool:
+        return (
+            patente in self.__activas
+            or any(e.patente == patente for e in self.__cerradas)
+            or any(s.patente == patente for s in self.__suscripciones)
+            or any(p.patente == patente for p in self.__pagos)
+        )
+
+    def actualizar_vehiculo(
+        self,
+        patente_original: str,
+        vehiculo: Vehiculo,
+    ) -> None:
+        patente_original = normalizar_patente(patente_original)
+
+        with self.__bloqueo:
+            if patente_original not in self.__vehiculos:
+                raise ValueError('El vehículo no está registrado.')
+
+            nueva_patente = vehiculo.patente
+
+            if nueva_patente != patente_original:
+                if self.__tiene_historial(patente_original):
+                    raise ValueError(
+                        'No se puede modificar la patente de un '
+                        'vehículo con historial asociado.'
+                    )
+
+                if nueva_patente in self.__vehiculos:
+                    raise ValueError(
+                        'Ya existe un vehículo con esa patente.'
+                    )
+
+            actualizado = deepcopy(vehiculo)
+
+            self.__vehiculos[nueva_patente] = actualizado
+
+            if nueva_patente != patente_original:
+                del self.__vehiculos[patente_original]
+
+    def eliminar_vehiculo(self, patente: str) -> None:
+        patente = normalizar_patente(patente)
+
+        with self.__bloqueo:
+            if patente not in self.__vehiculos:
+                raise ValueError('El vehículo no está registrado.')
+
+            if self.__tiene_historial(patente):
+                raise ValueError(
+                    'No se puede eliminar un vehículo '
+                    'con historial asociado.'
+                )
+
+            del self.__vehiculos[patente]
 
     def buscar_estadia_activa(self, patente: str) -> Estadia | None:
         with self.__bloqueo:

@@ -37,6 +37,29 @@ class ServicioEstacionamiento:
             raise ValueError('No hay un vehículo registrado con esa patente.')
         return vehiculo
 
+    def actualizar_vehiculo(
+        self,
+        patente_original: str,
+        patente: str,
+        responsable: str,
+        contacto: str,
+    ) -> Vehiculo:
+        """Actualiza la ficha de un vehículo registrado."""
+        patente_original = normalizar_patente(patente_original)
+        vehiculo = Vehiculo(patente, responsable, contacto)
+
+        self.__repositorio.actualizar_vehiculo(
+            patente_original,
+            vehiculo,
+        )
+
+        return vehiculo
+
+    def eliminar_vehiculo(self, patente: str) -> None:
+        """Elimina un vehículo que no tenga historial asociado."""
+        patente = normalizar_patente(patente)
+        self.__repositorio.eliminar_vehiculo(patente)
+
     def registrar_ingreso(self, patente: str, fecha_ingreso: datetime,
                           modalidad: Modalidad | str | None = None) -> Estadia:
         patente = self.consultar_vehiculo(patente).patente

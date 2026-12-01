@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from dominio.cobros import Modalidad
@@ -64,6 +64,32 @@ class AdaptadorServicioEstacionamiento:
             "telefono": tel,
             "correo": mail,
         }
+
+    def actualizar_vehiculo(
+        self,
+        patente_original: str,
+        patente: str,
+        nombre_responsable: str,
+        telefono: str,
+        correo: str = "",
+    ) -> Dict[str, Any]:
+        contacto = self._combinar_contacto(telefono, correo)
+        vehiculo = self._servicio.actualizar_vehiculo(
+            patente_original,
+            patente,
+            nombre_responsable,
+            contacto,
+        )
+        tel, mail = self._separar_contacto(vehiculo.contacto)
+        return {
+            "patente": vehiculo.patente,
+            "nombre_responsable": vehiculo.responsable,
+            "telefono": tel,
+            "correo": mail,
+        }
+
+    def eliminar_vehiculo(self, patente: str) -> None:
+        self._servicio.eliminar_vehiculo(patente)
 
     def consultar_vehiculos(
         self,

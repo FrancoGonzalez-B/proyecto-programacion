@@ -197,6 +197,56 @@ class RepositorioSQLite:
 
             return self.__convertir_vehiculo(modelo)
 
+    @staticmethod
+    def __tiene_historial(sesion: Session, patente: str) -> bool:
+        """Comprueba si existen estadías o suscripciones asociadas."""
+        for modelo in (ModeloEstadia, ModeloSuscripcion):
+            consulta = select(modelo.id).where(
+                modelo.patente == patente
+            ).limit(1)
+            if sesion.scalar(consulta) is not None:
+                return True
+        return False
+
+    def actualizar_vehiculo(
+        self, patente_original: str, vehiculo: Vehiculo,
+    ) -> None:
+        """Actualiza los datos sin comprometer el historial."""
+        patente_original = normalizar_patente(patente_original)
+        nueva_patente = normalizar_patente(vehiculo.patente)
+
+        with self.__transaccion() as sesion:
+            modelo = sesion.get(ModeloVehiculo, patente_original)
+            if modelo is None:
+                raise ValueError("El vehículo no está registrado.")
+
+            if nueva_patente != patente_original:
+                if self.__tiene_historial(sesion, patente_original):
+                    raise ValueError(
+                        "No se puede modificar la patente de un "
+                        "vehículo con historial asociado."
+                    )
+                if sesion.get(ModeloVehiculo, nueva_patente) is not None:
+                    raise ValueError("Ya existe un vehículo con esa patente.")
+                modelo.patente = nueva_patente
+
+            modelo.responsable = vehiculo.responsable
+            modelo.contacto = vehiculo.contacto
+
+    def eliminar_vehiculo(self, patente: str) -> None:
+        """Elimina exclusivamente vehículos sin historial."""
+        patente = normalizar_patente(patente)
+
+        with self.__transaccion() as sesion:
+            modelo = sesion.get(ModeloVehiculo, patente)
+            if modelo is None:
+                raise ValueError("El vehículo no está registrado.")
+            if self.__tiene_historial(sesion, patente):
+                raise ValueError(
+                    "No se puede eliminar un vehículo con historial asociado."
+                )
+            sesion.delete(modelo)
+
     def listar_vehiculos(self) -> list[Vehiculo]:
         """Recupera todos los vehiculos ordenados por patente."""
 
