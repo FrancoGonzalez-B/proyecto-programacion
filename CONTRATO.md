@@ -1,42 +1,37 @@
-# Contrato provisional para dominio y servicios
+# Contrato entre módulos
 
-Requiere Python 3.10 o posterior. Desde la carpeta que contiene `dominio/`, `servicios/` y `tests/`, ejecutar `python -B -m unittest discover -s tests -v`. Las pruebas usan un repositorio en memoria y solo la biblioteca estándar. Las tarifas de $50 por minuto, $4.000 por día y $35.000 por mes son ejemplos de prueba. El equipo debe fijar los valores definitivos y pasarlos al construir el servicio.
+`main.py` configura las tarifas y enlaza Tkinter, `AdaptadorServicioEstacionamiento`, `ServicioEstacionamiento` y `RepositorioSQLite`. El servicio aplica las reglas de negocio. El repositorio guarda entidades y ofrece consultas. El adaptador transforma los resultados para las tablas de la aplicación. [Instalación y tarifas](README.md) · [Diagrama de clases](UML.md)
 
-## Tkinter → servicio
+## Operaciones de negocio
 
-| Operación | Resultado |
-|---|---|
-| `registrar_vehiculo(patente, responsable, contacto)` | `Vehiculo` con esas tres propiedades |
-| `consultar_vehiculo(patente)` | `Vehiculo` encontrado |
-| `registrar_ingreso(patente, fecha_ingreso, modalidad=None)` | `Estadia` con `patente`, `ingreso`, `modalidad` y `salida` |
-| `registrar_salida(patente, fecha_salida)` | `ResultadoSalida` con `duracion` (`timedelta`), `modalidad` y `monto` (pesos enteros) |
-| `contratar_suscripcion(patente, inicio, fecha_pago)` | `Suscripcion` con `patente`, `inicio` y `termino` |
+| Operación en `ServicioEstacionamiento` | Resultado |
+| --- | --- |
+| `registrar_vehiculo(patente, responsable, contacto)` | `Vehiculo` con la patente normalizada y los datos del responsable |
+| `consultar_vehiculo(patente)` | `Vehiculo` de la patente indicada |
+| `registrar_ingreso(patente, fecha_ingreso, modalidad=None)` | `Estadia` con la modalidad asignada al ingresar |
+| `registrar_salida(patente, fecha_salida)` | `ResultadoSalida` con duración (`timedelta`), modalidad y monto en pesos enteros |
+| `contratar_suscripcion(patente, inicio, fecha_pago)` | `Suscripcion` con el inicio y el término de su vigencia |
 
-Las fechas son `datetime` locales sin zona horaria y se pasan explícitamente. Para operar con la hora actual, la interfaz puede inyectar `datetime.now()` al momento de la acción. El inicio de vigencia y la fecha efectiva del pago se reciben por separado. La patente se recorta y se convierte a mayúsculas. Las modalidades devueltas son valores de `Modalidad` (`minuto`, `diaria`, `mensual`). En ingreso se aceptan `minuto` y `diaria`, o se puede omitir la selección si existe cobertura mensual. Los errores de negocio se comunican mediante `ValueError` con un mensaje en español.
+Las fechas de negocio son `datetime` locales sin zona horaria. La patente se recorta y se convierte a mayúsculas. Las modalidades son `minuto`, `diaria` y `mensual`. Para ingresar sin una suscripción vigente se debe elegir `minuto` o `diaria`. Si hay una suscripción vigente, la estadía queda en modalidad mensual aunque el plan venza antes de la salida. El plan cubre desde el inicio inclusive hasta el término exclusivo. Tkinter provee la fecha de inicio y el adaptador registra la hora efectiva del pago al contratar.
 
-## Servicio → repositorio
+El adaptador recibe el teléfono y el correo en campos separados y los presenta en las columnas que corresponden. Las operaciones de negocio usan un solo campo de contacto. Los errores de negocio se comunican mediante `ValueError`. Tkinter captura estos errores para mostrarlos en la ventana.
 
-`RepositorioEstacionamiento` enumera las firmas. Las búsquedas individuales devuelven `None` cuando no hay coincidencias. `listar_suscripciones` devuelve las de la patente indicada. Las entidades leídas deben poder modificarse en memoria sin alterar el almacenamiento hasta que se invoque una escritura.
+## Operaciones y consultas del repositorio
 
-- `guardar_vehiculo` y `abrir_estadia` deben rechazar, respectivamente, la patente duplicada y una segunda estadía activa.
-- `cerrar_estadia(estadia, pago)` persiste la salida y el pago en la misma transacción. `pago` es `None` si la estadía queda cubierta por una suscripción.
-- `guardar_contratacion(suscripcion, pago)` rechaza períodos superpuestos para la misma patente y guarda ambos registros en una sola transacción. Los intervalos contiguos son válidos.
-- Cada `Pago` expone `origen`, `patente`, `modalidad`, `fecha` y `monto`. `origen` es la estadía cerrada o suscripción que generó el pago.
+`RepositorioEstacionamiento` declara las escrituras y búsquedas que necesita el servicio. Las búsquedas individuales del repositorio devuelven `None` cuando no encuentran coincidencias. Las entidades devueltas se pueden consultar fuera de la sesión de SQLAlchemy.
 
-El equipo debe acordar las firmas adicionales de presentes, historiales y reportes cuando conecte la interfaz y el adaptador SQLite.
+- `guardar_vehiculo` y `abrir_estadia` rechazan, respectivamente, una patente duplicada y una segunda estadía activa.
+- `cerrar_estadia(estadia, pago)` persiste la salida y su pago en la misma transacción. `pago` es `None` si la estadía está cubierta por una suscripción.
+- `guardar_contratacion(suscripcion, pago)` guarda ambos registros en una transacción y rechaza vigencias superpuestas para una misma patente. Los períodos contiguos son válidos.
 
-## Consultas para integrar
+| Consulta de `RepositorioSQLite` | Resultado |
+| --- | --- |
+| `listar_vehiculos()` | Vehículos ordenados por patente |
+| `listar_presentes()` | Estadías activas |
+| `listar_estadias(patente=None, desde=None, hasta=None, modalidad=None)` | Estadías con filtros opcionales por patente exacta, fecha de ingreso y modalidad |
+| `listar_estadias_con_monto()` | Pares de estadía y su monto registrado, con cero cuando no hay pago asociado |
+| `listar_estadias_cerradas()` | Estadías finalizadas |
+| `listar_suscripciones(patente)` | Suscripciones de la patente indicada |
+| `listar_pagos(patente=None, desde=None, hasta=None, modalidad=None)` | Pagos con filtros opcionales por patente exacta, fecha de pago y modalidad |
 
-Estas firmas complementarias son una propuesta para que persistencia e interfaz puedan empezar con registros de prueba. Los filtros ausentes se representan con `None`. Los períodos usan inicio inclusivo y fin exclusivo.
-
-| Consulta del servicio | Datos devueltos |
-|---|---|
-| `listar_presentes()` | Filas con patente, ingreso y modalidad |
-| `listar_estadias(patente=None, desde=None, hasta=None, modalidad=None)` | Filas con patente, ingreso, salida y modalidad. El período filtra por ingreso |
-| `listar_pagos(patente=None, desde=None, hasta=None, modalidad=None)` | Filas con patente, fecha, monto y modalidad. El período filtra por fecha de pago |
-
-Para trabajar en paralelo, persistencia puede probar los registros con una SQLite temporal e interfaz puede devolver estas mismas filas desde un servicio simulado. Confirmen con el equipo el tipo concreto de las filas antes de integrar.
-
-## Escenarios de referencia
-
-Con las tarifas de ejemplo, una estadía de 70 segundos cuesta $100. Una diaria de 24 horas cuesta $4.000 y una de 24 horas y 1 minuto cuesta $8.000. Una suscripción iniciada el 1 de noviembre de 2026 a las 08:00 termina el 1 de diciembre a las 08:00. Un ingreso anterior al término queda cubierto incluso si la salida es posterior. El reporte cuenta el pago de $35.000 de la contratación una sola vez.
+El inicio de un filtro se incluye y su término se excluye. En Tkinter, el campo de patente permite una coincidencia parcial. La interfaz usa la fecha de ingreso para filtrar estadías y la fecha del pago para filtrar pagos. El reporte de recaudación se calcula a partir de los pagos registrados.

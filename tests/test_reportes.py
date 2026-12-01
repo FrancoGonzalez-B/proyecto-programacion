@@ -2,8 +2,10 @@
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from interfaz.adaptador_servicio import AdaptadorServicioEstacionamiento
+from interfaz.app_tkinter import AplicacionEstacionamiento
 from persistencia.repositorio import RepositorioSQLite
 from reportes.procesador_reportes import (
     filtrar_estadias,
@@ -23,6 +25,36 @@ class TestReportesYAdaptador(unittest.TestCase):
         self.addCleanup(repo.cerrar)
         servicio = ServicioEstacionamiento(repo, tarifa_minuto=50, tarifa_diaria=4000, tarifa_mensual=35000)
         return AdaptadorServicioEstacionamiento(servicio, repo)
+
+    def test_contacto_solo_correo_o_solo_telefono(self) -> None:
+        adaptador = self.crear_adaptador()
+        adaptador.registrar_vehiculo("AA1122", "Ana Perez", "", "ana@example.com")
+        adaptador.registrar_vehiculo("BB1122", "Luis Soto", "12345678")
+
+        ana, luis = adaptador.consultar_vehiculos()
+        self.assertEqual((ana["telefono"], ana["correo"]), ("", "ana@example.com"))
+        self.assertEqual((luis["telefono"], luis["correo"]), ("12345678", ""))
+        with self.assertRaisesRegex(ValueError, "teléfono o un correo"):
+            adaptador.registrar_vehiculo("CC1122", "Sin contacto", " ", "")
+        with self.assertRaisesRegex(ValueError, "correo de contacto"):
+            adaptador.registrar_vehiculo("CC1122", "Correo inválido", "12345678", "ejemplo")
+
+    def test_interfaz_rechaza_periodo_invertido(self) -> None:
+        acciones = (
+            ("hist", AplicacionEstacionamiento._refrescar_historiales),
+            ("rep", AplicacionEstacionamiento._generar_reporte),
+        )
+        for prefijo, accion in acciones:
+            with self.subTest(vista=prefijo):
+                ventana = Mock()
+                getattr(ventana, f"ent_{prefijo}_desde").get.return_value = "2026-11-30 12:00"
+                getattr(ventana, f"ent_{prefijo}_hasta").get.return_value = "2026-11-29 12:00"
+                with patch("interfaz.app_tkinter.messagebox.showerror") as aviso:
+                    accion(ventana)
+
+                aviso.assert_called_once()
+                self.assertIn("Desde debe ser anterior o igual", aviso.call_args.args[1])
+                self.assertEqual(ventana.servicio.mock_calls, [])
 
     def test_pago_mensual_se_registra_al_contratar(self) -> None:
         adaptador = self.crear_adaptador()

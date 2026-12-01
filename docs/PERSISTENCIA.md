@@ -464,8 +464,9 @@ Pruebas independientes de reportes:
 python -B -m tests.test_reportes
 ```
 
-Resultados verificados durante el desarrollo
-en el entorno temporal de integracion:
+Resultados historicos del entorno temporal de integracion de la
+persistencia. Las cifras de la entrega integrada se registran en la
+[evidencia de ejecucion](EVIDENCIA.md).
 
 | Categoria | Resultado |
 | --- | --- |
@@ -515,5 +516,6 @@ Las pruebas verifican:
 - Las tarifas de demostracion coinciden con las
   tarifas definitivas acordadas por el equipo.
 - Las consultas devuelven entidades de dominio.
-- La adaptacion definitiva a Tkinter y reportes debe
-  respetar el contrato de integracion del equipo.
+- El adaptador Tkinter consulta las estadias junto con su pago asociado
+  mediante `listar_estadias_con_monto()`. Los pagos se consultan por
+  separado para el reporte de recaudacion.
