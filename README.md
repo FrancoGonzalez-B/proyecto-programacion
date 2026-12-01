@@ -20,25 +20,32 @@ Proyecto de Programación 2. La aplicación de escritorio sirve para registrar v
 
 En las modalidades por minuto y diaria se cobra al menos un bloque. Si el vehículo entra con una suscripción vigente, esa estadía queda cubierta hasta que salga.
 
-## Cómo ejecutar la versión actual
+## Instalación y ejecución
 
-Se necesita Python 3.10 o posterior con Tkinter. Desde la carpeta del proyecto, ejecuta:
+Se necesita Python 3.10 o posterior con Tkinter. Con tu entorno virtual activo, ejecuta desde la carpeta del proyecto:
 
 ```bash
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-Esta versión abre la interfaz con datos simulados. El repositorio SQLite y el generador de datos están en el [PR de persistencia](https://github.com/FrancoGonzalez-B/proyecto-programacion/pull/2). Cuando se integre la conexión real, queda por validar y documentar aquí la instalación con `requirements.txt`, la generación de datos y la apertura de la base de demostración.
+La aplicación usa `estacionamiento.db` por defecto. Para probar con datos de ejemplo en otra base, genérala y abre esa misma ruta:
+
+```bash
+python -B -m scripts.generar_datos --ruta demo.db
+python main.py --db demo.db
+```
+
+El generador se detiene si la ruta ya existe. Si ya generaste `demo.db`, puedes volver a abrirla con el segundo comando.
 
 ## Ejemplo de uso
 
-Registra un vehículo, ingrésalo con la modalidad por minuto y registra la salida 1 minuto y 10 segundos después. Con la tarifa acordada, el cobro esperado es de $100 porque se cobran dos minutos. Luego revisa el historial para ubicar el pago. El ejemplo describe el resultado esperado con las tarifas finales, pendiente de comprobar en Tkinter con SQLite.
+Registra un vehículo, ingrésalo por minuto y registra la salida 1 minuto y 10 segundos después. El cobro es de $100 porque se cobran dos minutos iniciados. Luego revisa el historial para ubicar el pago.
 
 ## Pruebas y documentación
 
 ```bash
 python -B -m unittest discover -s tests -v
-python -B -m tests.test_reportes
 ```
 
 - [Informe en preparación](docs/INFORME.md)

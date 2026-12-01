@@ -250,7 +250,7 @@ class AplicacionEstacionamiento(tk.Tk):
         self.ent_hist_desde = ttk.Entry(frame_filtros, width=18)
         self.ent_hist_desde.pack(side="left", padx=(0, 10))
 
-        ttk.Label(frame_filtros, text="Hasta:").pack(side="left", padx=(0, 4))
+        ttk.Label(frame_filtros, text="Hasta (excl.):").pack(side="left", padx=(0, 4))
         self.ent_hist_hasta = ttk.Entry(frame_filtros, width=18)
         self.ent_hist_hasta.pack(side="left", padx=(0, 10))
 
@@ -302,7 +302,7 @@ class AplicacionEstacionamiento(tk.Tk):
         self.ent_rep_desde = ttk.Entry(frame_ctrl, width=20)
         self.ent_rep_desde.pack(side="left", padx=(0, 12))
 
-        ttk.Label(frame_ctrl, text="Hasta (YYYY-MM-DD HH:MM):").pack(side="left", padx=(0, 4))
+        ttk.Label(frame_ctrl, text="Hasta (excl.):").pack(side="left", padx=(0, 4))
         self.ent_rep_hasta = ttk.Entry(frame_ctrl, width=20)
         self.ent_rep_hasta.pack(side="left", padx=(0, 12))
 
@@ -422,7 +422,7 @@ class AplicacionEstacionamiento(tk.Tk):
             susc = self.servicio.contratar_suscripcion(self.ent_susc_patente.get(), fecha_ini)
             messagebox.showinfo(
                 "Suscripción contratada",
-                f"Suscripción activa para {susc['patente']}.\n"
+                f"Suscripción registrada para {susc['patente']}.\n"
                 f"Vigencia: {susc['fecha_inicio'].strftime(FORMATO_FECHA_CORTA)} "
                 f"hasta {susc['fecha_fin'].strftime(FORMATO_FECHA_CORTA)}.",
             )
