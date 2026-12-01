@@ -21,3 +21,9 @@ En `reportes/procesador_reportes.py`, `filter` y expresiones `lambda` selecciona
 ## Verificación y alcance
 
 La [matriz de verificación](PRUEBAS.md) registra el resultado de cada caso del enunciado. La [evidencia de ejecución](EVIDENCIA.md) recoge la suite automatizada, los resultados de los formularios con una base SQLite temporal y la apertura de la base de demostración. El script de Tkinter intercepta los cuadros de diálogo para comprobar sus mensajes en una sesión gráfica. La documentación de persistencia conserva por separado las pruebas de su etapa de integración.
+
+## Ampliación posterior: validación y CRUD de vehículos
+
+Se incorporó validación estructural de patentes en el dominio y una restricción CHECK en las tablas nuevas de SQLite. La interfaz permite seleccionar, editar y eliminar vehículos con confirmación de eliminación. El servicio construye una entidad validada y delega la escritura al repositorio. La comprobación de historial y la escritura se realizan en la misma transacción; el repositorio en memoria mantiene el mismo comportamiento bajo su bloqueo. No se permite cambiar la patente ni eliminar vehículos con estadías o suscripciones, pero sí actualizar responsable y contacto. Así se conservan los pagos y sus referencias.
+
+La ampliación añade 19 pruebas de patentes y 29 de CRUD a las 62 originales. En macOS se aprobaron las 110 pruebas y se repitieron los nueve casos gráficos originales. La validación no consulta registros oficiales y no se implementó una migración automática de bases existentes.

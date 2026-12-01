@@ -58,6 +58,8 @@ classDiagram
         -__cobros: dict
         +registrar_vehiculo(patente, responsable, contacto) Vehiculo
         +consultar_vehiculo(patente) Vehiculo
+        +actualizar_vehiculo(patente_original, patente, responsable, contacto) Vehiculo
+        +eliminar_vehiculo(patente)
         +registrar_ingreso(patente, fecha_ingreso, modalidad) Estadia
         +registrar_salida(patente, fecha_salida) ResultadoSalida
         +contratar_suscripcion(patente, inicio, fecha_pago) Suscripcion
@@ -66,16 +68,23 @@ classDiagram
         <<interface>>
         +guardar_vehiculo(vehiculo)
         +buscar_vehiculo(patente) Vehiculo
+        +actualizar_vehiculo(patente_original, vehiculo)
+        +eliminar_vehiculo(patente)
         +buscar_estadia_activa(patente) Estadia
         +listar_suscripciones(patente) list
         +abrir_estadia(estadia)
         +cerrar_estadia(estadia, pago)
         +guardar_contratacion(suscripcion, pago)
     }
-    class RepositorioEnMemoria
+    class RepositorioEnMemoria {
+        +actualizar_vehiculo(patente_original, vehiculo)
+        +eliminar_vehiculo(patente)
+    }
     class RepositorioSQLite {
         -__motor: Engine
         -__fabrica_sesiones: sessionmaker
+        +actualizar_vehiculo(patente_original, vehiculo)
+        +eliminar_vehiculo(patente)
         +listar_vehiculos() list
         +listar_presentes() list
         +listar_estadias(patente, desde, hasta, modalidad) list
@@ -156,6 +165,9 @@ classDiagram
     class AplicacionEstacionamiento {
         +servicio
         +refrescar_todo()
+        -_vehiculo_seleccionado()
+        -_accion_editar_vehiculo()
+        -_accion_eliminar_vehiculo()
         -_accion_registrar_ingreso()
         -_accion_registrar_salida()
         -_refrescar_historiales()
@@ -165,6 +177,8 @@ classDiagram
         -_servicio: ServicioEstacionamiento
         -_repositorio: RepositorioSQLite
         +registrar_vehiculo(patente, nombre_responsable, telefono, correo) dict
+        +actualizar_vehiculo(patente_original, patente, nombre_responsable, telefono, correo) dict
+        +eliminar_vehiculo(patente)
         +consultar_vehiculos(filtro_patente, fecha_referencia) list
         +registrar_ingreso(patente, modalidad_solicitada, fecha_ingreso) dict
         +registrar_salida(patente, fecha_salida) dict
@@ -192,3 +206,5 @@ classDiagram
 ```
 
 `main.py` conecta Tkinter con el adaptador, el servicio y el repositorio. Las operaciones de registro pasan al servicio. Para el historial, `listar_estadias_con_monto()` entrega pares de estadía y monto registrado. El adaptador transforma las entidades en datos para las tablas, y Tkinter aplica los filtros y las funciones de `reportes/procesador_reportes.py` para preparar el reporte de recaudación.
+
+La ampliación del CRUD no modifica las relaciones del modelo relacional: la patente continúa siendo la clave primaria. Las operaciones de edición y eliminación respetan las referencias históricas.

@@ -33,6 +33,15 @@ class Vehiculo(Base):
             "patente = upper(trim(patente))",
             name="ck_vehiculo_patente_normalizada",
         ),
+        CheckConstraint(
+            """
+            patente GLOB '[A-Z][A-Z][0-9][0-9][0-9][0-9]'
+            OR patente GLOB '[A-Z][A-Z][A-Z][A-Z][0-9][0-9]'
+            OR patente GLOB '[A-Z][A-Z][0-9][0-9][0-9]'
+            OR patente GLOB '[A-Z][A-Z][A-Z][0-9][0-9]'
+            """,
+            name="ck_vehiculo_patente_formato_chileno",
+        ),
     )
 
     patente: Mapped[str] = mapped_column(

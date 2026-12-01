@@ -205,7 +205,7 @@ class AplicacionEstacionamiento(tk.Tk):
         ).pack(side="left", padx=4)
 
         cols = ("patente", "responsable", "telefono", "correo", "suscripcion")
-        self.tree_vehiculos = ttk.Treeview(frame_lista, columns=cols, show="headings", height=12)
+        self.tree_vehiculos = ttk.Treeview(frame_lista, columns=cols, show="headings", height=12, selectmode="browse")
         for col, tit, ancho in [
             ("patente", "Patente", 110),
             ("responsable", "Responsable", 220),
@@ -216,6 +216,10 @@ class AplicacionEstacionamiento(tk.Tk):
             self.tree_vehiculos.heading(col, text=tit)
             self.tree_vehiculos.column(col, width=ancho, anchor="w" if col != "patente" else "center")
         self.tree_vehiculos.pack(fill="both", expand=True)
+        acciones = ttk.Frame(frame_lista)
+        acciones.pack(fill="x", pady=(8, 0))
+        ttk.Button(acciones, text="Editar vehículo", command=self._accion_editar_vehiculo).pack(side="left")
+        ttk.Button(acciones, text="Eliminar vehículo", command=self._accion_eliminar_vehiculo).pack(side="left", padx=8)
 
     def _construir_tab_suscripciones(self) -> None:
         frame_susc = ttk.LabelFrame(
@@ -393,6 +397,79 @@ class AplicacionEstacionamiento(tk.Tk):
             self.refrescar_todo()
         except Exception as exc:
             messagebox.showerror("Error al registrar vehículo", str(exc))
+
+    def _vehiculo_seleccionado(self) -> tuple | None:
+        seleccion = self.tree_vehiculos.selection()
+        if not seleccion:
+            messagebox.showwarning("Seleccione un vehículo", "Seleccione un registro de la tabla.", parent=self)
+            return None
+        return tuple(self.tree_vehiculos.item(seleccion[0], "values"))
+
+    def _accion_editar_vehiculo(self) -> None:
+        valores = self._vehiculo_seleccionado()
+        if valores is None:
+            return
+        patente_original = str(valores[0])
+        ventana = tk.Toplevel(self)
+        ventana.title(f"Editar vehículo {patente_original}")
+        ventana.transient(self)
+        ventana.resizable(False, False)
+        formulario = ttk.Frame(ventana, padding=16)
+        formulario.pack(fill="both", expand=True)
+        campos = []
+        for fila, (etiqueta, valor) in enumerate(zip(
+            ("Patente", "Responsable", "Teléfono", "Correo"), valores[:4]
+        )):
+            ttk.Label(formulario, text=etiqueta).grid(row=fila, column=0, sticky="w", pady=5)
+            entrada = ttk.Entry(formulario, width=32)
+            entrada.insert(0, str(valor))
+            entrada.grid(row=fila, column=1, padx=8, pady=5)
+            campos.append(entrada)
+        ttk.Label(
+            formulario,
+            text="Si existe historial, solo se permite modificar responsable y contacto.",
+            wraplength=350,
+        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=8)
+
+        def guardar() -> None:
+            try:
+                vehiculo = self.servicio.actualizar_vehiculo(
+                    patente_original, *(campo.get() for campo in campos)
+                )
+            except Exception as exc:
+                messagebox.showerror("Error al editar vehículo", str(exc), parent=ventana)
+                return
+            ventana.destroy()
+            self.ent_filtro_veh.delete(0, tk.END)
+            self.refrescar_todo()
+            messagebox.showinfo("Vehículo actualizado", f"Vehículo {vehiculo['patente']} actualizado correctamente.", parent=self)
+
+        botones = ttk.Frame(formulario)
+        botones.grid(row=5, column=0, columnspan=2, sticky="e")
+        ttk.Button(botones, text="Cancelar", command=ventana.destroy).pack(side="left", padx=5)
+        ttk.Button(botones, text="Guardar cambios", command=guardar).pack(side="left")
+        ventana.bind("<Escape>", lambda _event: ventana.destroy())
+        ventana.grab_set()
+        campos[0].focus_set()
+
+    def _accion_eliminar_vehiculo(self) -> None:
+        valores = self._vehiculo_seleccionado()
+        if valores is None:
+            return
+        patente = str(valores[0])
+        if not messagebox.askyesno(
+            "Confirmar eliminación",
+            f"¿Eliminar el vehículo {patente}? Esta acción no se puede deshacer.",
+            parent=self,
+        ):
+            return
+        try:
+            self.servicio.eliminar_vehiculo(patente)
+        except Exception as exc:
+            messagebox.showerror("Error al eliminar vehículo", str(exc), parent=self)
+            return
+        self.refrescar_todo()
+        messagebox.showinfo("Vehículo eliminado", f"Vehículo {patente} eliminado correctamente.", parent=self)
 
     def _accion_registrar_ingreso(self) -> None:
         try:

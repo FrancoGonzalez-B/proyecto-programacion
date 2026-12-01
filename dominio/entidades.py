@@ -1,14 +1,40 @@
 """Entidades independientes del ORM y de la interfaz gráfica."""
 
+import re
 from datetime import datetime, timedelta
 
 from .cobros import Modalidad
 
 
+# Formatos ordinarios de placas patentes chilenas.
+PATRON_PATENTE = re.compile(
+    r'(?:'
+    r'[A-Z]{2}[0-9]{4}|'
+    r'[A-Z]{4}[0-9]{2}|'
+    r'[A-Z]{2}[0-9]{3}|'
+    r'[A-Z]{3}[0-9]{2}'
+    r')'
+)
+
+
 def normalizar_patente(patente: str) -> str:
+    """Normaliza y valida el formato de una patente chilena."""
+
     if not isinstance(patente, str) or not patente.strip():
         raise ValueError('La patente es obligatoria.')
-    return patente.strip().upper()
+
+    patente = patente.strip().upper()
+
+    # Permite separadores habituales en la escritura.
+    patente = re.sub(r'[ .-]', '', patente)
+
+    if not PATRON_PATENTE.fullmatch(patente):
+        raise ValueError(
+            'Formato de patente chilena inválido. '
+            'Ejemplos válidos: BCDF12, AB1234, BCD12 o BC123.'
+        )
+
+    return patente
 
 
 def validar_fecha(fecha: datetime) -> datetime:

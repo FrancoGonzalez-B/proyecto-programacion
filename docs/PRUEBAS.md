@@ -22,3 +22,19 @@ El script utiliza una base SQLite temporal, llama a las acciones de los formular
 | 9 | Intentar registrar un vehículo con patente vacía y una salida anterior al ingreso. | Se informa cada error y se puede seguir usando la interfaz. El vehículo presente conserva su estadía activa. | Correcto. Se observaron los dos avisos y la ventana siguió operativa con una estadía activa. |
 
 La suite también prueba la superposición de suscripciones, el límite de los filtros y la reversión de escrituras fallidas. [Evidencias de integridad](PERSISTENCIA.md#15-evidencias-de-integridad)
+
+## Pruebas adicionales de la ampliación
+
+| Grupo | Pruebas aprobadas |
+| --- | ---: |
+| Patentes: dominio y ORM | 19/19 |
+| CRUD en memoria | 13/13 |
+| CRUD SQLite y adaptador | 16/16 |
+| Suite integrada (incluye 62 originales) | 110/110 |
+
+Los casos cubren normalización, formatos inválidos, duplicados, edición completa, contacto obligatorio, eliminación sin historial, protección de estadías activas y cerradas, suscripciones y pagos, persistencia tras reapertura e integración del adaptador. Los nueve casos gráficos originales se repitieron correctamente. La comprobación manual del CRUD gráfico fue informada como funcional; no se dispone de un registro individual de cada interacción manual.
+
+```bash
+python -B -m unittest discover -s tests -p "test_patentes.py" -v
+python -B -m unittest discover -s tests -p "test_crud_vehiculos.py" -v
+```
