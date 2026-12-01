@@ -1,10 +1,9 @@
-from datetime import datetime
+﻿from datetime import datetime
 from functools import reduce
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 
 def _parsear_fecha(valor: Any) -> datetime:
-   
     if isinstance(valor, datetime):
         return valor
     return datetime.fromisoformat(str(valor))
@@ -17,13 +16,12 @@ def filtrar_pagos(
     modalidad: Optional[str] = None,
     patente: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-
     patente_norm = patente.strip().upper() if patente else None
     modalidad_norm = modalidad.strip().lower() if modalidad and modalidad.lower() != "todas" else None
 
     condicion: Callable[[Dict[str, Any]], bool] = lambda p: (
         (fecha_inicio is None or _parsear_fecha(p["fecha_pago"]) >= fecha_inicio)
-        and (fecha_fin is None or _parsear_fecha(p["fecha_pago"]) <= fecha_fin)
+        and (fecha_fin is None or _parsear_fecha(p["fecha_pago"]) < fecha_fin)
         and (modalidad_norm is None or str(p["modalidad"]).lower() == modalidad_norm)
         and (patente_norm is None or patente_norm in str(p["patente"]).upper())
     )
@@ -38,13 +36,12 @@ def filtrar_estadias(
     modalidad: Optional[str] = None,
     patente: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-
     patente_norm = patente.strip().upper() if patente else None
     modalidad_norm = modalidad.strip().lower() if modalidad and modalidad.lower() != "todas" else None
 
     condicion: Callable[[Dict[str, Any]], bool] = lambda e: (
         (fecha_inicio is None or _parsear_fecha(e["fecha_ingreso"]) >= fecha_inicio)
-        and (fecha_fin is None or _parsear_fecha(e["fecha_ingreso"]) <= fecha_fin)
+        and (fecha_fin is None or _parsear_fecha(e["fecha_ingreso"]) < fecha_fin)
         and (modalidad_norm is None or str(e["modalidad"]).lower() == modalidad_norm)
         and (patente_norm is None or patente_norm in str(e["patente"]).upper())
     )
@@ -57,7 +54,6 @@ def resumir_recaudacion(
     fecha_inicio: Optional[datetime] = None,
     fecha_fin: Optional[datetime] = None,
 ) -> Dict[str, Any]:
- 
     pagos_periodo = filtrar_pagos(pagos, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin)
 
     ids_vistos = set()
@@ -97,7 +93,6 @@ def resumir_recaudacion(
 
 
 def transformar_pagos_a_filas(pagos: Iterable[Dict[str, Any]]) -> List[Tuple[Any, ...]]:
-
     formatear: Callable[[Dict[str, Any]], Tuple[Any, ...]] = lambda p: (
         p.get("id_pago", "-"),
         p.get("patente", ""),
@@ -110,7 +105,6 @@ def transformar_pagos_a_filas(pagos: Iterable[Dict[str, Any]]) -> List[Tuple[Any
 
 
 def transformar_estadias_a_filas(estadias: Iterable[Dict[str, Any]]) -> List[Tuple[Any, ...]]:
- 
     formatear: Callable[[Dict[str, Any]], Tuple[Any, ...]] = lambda e: (
         e.get("id_estadia", "-"),
         e.get("patente", ""),
