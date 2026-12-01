@@ -29,6 +29,14 @@ def parsear_fecha_ui(texto: str, permitir_vacio: bool = False) -> Optional[datet
     raise ValueError("Formato de fecha inválido. Use YYYY-MM-DD HH:MM o YYYY-MM-DD HH:MM:SS.")
 
 
+def _parsear_periodo_ui(desde: str, hasta: str) -> tuple[datetime | None, datetime | None]:
+    inicio = parsear_fecha_ui(desde, permitir_vacio=True)
+    fin = parsear_fecha_ui(hasta, permitir_vacio=True)
+    if inicio is not None and fin is not None and inicio > fin:
+        raise ValueError("La fecha Desde debe ser anterior o igual a la fecha Hasta.")
+    return inicio, fin
+
+
 class AplicacionEstacionamiento(tk.Tk):
     def __init__(self, servicio: Any) -> None:
         super().__init__()
@@ -171,6 +179,10 @@ class AplicacionEstacionamiento(tk.Tk):
         ttk.Label(frame_form, text="Correo:").grid(row=1, column=2, sticky="w", padx=4, pady=4)
         self.ent_veh_correo = ttk.Entry(frame_form, width=25)
         self.ent_veh_correo.grid(row=1, column=3, sticky="w", padx=4, pady=4)
+
+        ttk.Label(frame_form, text="Ingresa al menos un teléfono o un correo.").grid(
+            row=2, column=0, columnspan=4, sticky="w", padx=4, pady=4
+        )
 
         ttk.Button(frame_form, text="Guardar Vehículo", command=self._accion_registrar_vehiculo).grid(
             row=0, column=4, rowspan=2, padx=12
@@ -471,8 +483,7 @@ class AplicacionEstacionamiento(tk.Tk):
 
     def _refrescar_historiales(self) -> None:
         try:
-            desde = parsear_fecha_ui(self.ent_hist_desde.get(), permitir_vacio=True)
-            hasta = parsear_fecha_ui(self.ent_hist_hasta.get(), permitir_vacio=True)
+            desde, hasta = _parsear_periodo_ui(self.ent_hist_desde.get(), self.ent_hist_hasta.get())
             patente = self.ent_hist_patente.get()
             modalidad = self.cmb_hist_modalidad.get()
 
@@ -505,8 +516,7 @@ class AplicacionEstacionamiento(tk.Tk):
 
     def _generar_reporte(self) -> None:
         try:
-            desde = parsear_fecha_ui(self.ent_rep_desde.get(), permitir_vacio=True)
-            hasta = parsear_fecha_ui(self.ent_rep_hasta.get(), permitir_vacio=True)
+            desde, hasta = _parsear_periodo_ui(self.ent_rep_desde.get(), self.ent_rep_hasta.get())
 
             resumen = resumir_recaudacion(self.servicio.obtener_pagos(), fecha_inicio=desde, fecha_fin=hasta)
             fmt = lambda n: f"${int(n):,}".replace(",", ".")

@@ -22,7 +22,23 @@ En las modalidades por minuto y diaria se cobra al menos un bloque. Si el vehíc
 
 ## Instalación y ejecución
 
-Se necesita Python 3.10 o posterior con Tkinter. Con tu entorno virtual activo, ejecuta desde la carpeta del proyecto:
+Se necesita Python 3.10 o posterior con Tkinter. Desde la raíz del proyecto, crea un entorno virtual y actívalo.
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS o Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Con el entorno activo, instala las dependencias y abre la aplicación.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -36,19 +52,25 @@ python -B -m scripts.generar_datos --ruta demo.db
 python main.py --db demo.db
 ```
 
-El generador se detiene si la ruta ya existe. Si ya generaste `demo.db`, puedes volver a abrirla con el segundo comando.
+El generador se detiene si `demo.db` ya existe. Para volver a usar esos datos, abre directamente la base con el segundo comando. Las fechas de la demostración son fijas, así que la vigencia de los planes de ejemplo depende de la fecha consultada.
 
 ## Ejemplo de uso
 
-Registra un vehículo, ingrésalo por minuto y registra la salida 1 minuto y 10 segundos después. El cobro es de $100 porque se cobran dos minutos iniciados. Luego revisa el historial para ubicar el pago.
+1. En **Vehículos**, registra la patente `AA1122`, el nombre del responsable y un dato de contacto.
+2. En **Ingresos y Salidas**, registra el ingreso por minuto con `2026-11-01 08:00:00` y la salida con `2026-11-01 08:01:10`. La duración es de 1 minuto y 10 segundos. El cobro es de $100 por los dos minutos iniciados.
+3. En **Historial de Estadías y Pagos**, busca la patente para ver el pago. En **Reporte de Recaudación**, consulta el total y el desglose por modalidad.
 
 ## Pruebas y documentación
 
 ```bash
 python -B -m unittest discover -s tests -v
+python -B -m scripts.verificar_tkinter
 ```
 
-- [Informe en preparación](docs/INFORME.md)
+El segundo comando necesita una sesión gráfica. Ejecuta los formularios de Tkinter con una base SQLite temporal.
+
+- [Informe técnico](docs/INFORME.md)
 - [Nueve casos de verificación](docs/PRUEBAS.md)
-- [Borrador del diagrama UML](UML.md)
+- [Evidencia de ejecución](docs/EVIDENCIA.md)
+- [Diagrama de clases UML](UML.md)
 - [Contrato entre módulos](CONTRATO.md)

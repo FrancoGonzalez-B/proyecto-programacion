@@ -26,9 +26,13 @@ class AdaptadorServicioEstacionamiento:
     def _combinar_contacto(telefono: str, correo: str = "") -> str:
         tel = (telefono or "").strip()
         mail = (correo or "").strip()
-        if not tel:
-            raise ValueError("Debe ingresar un teléfono de contacto.")
-        return f"{tel} | {mail}" if mail else tel
+        if not tel and not mail:
+            raise ValueError("Debe ingresar un teléfono o un correo de contacto.")
+        if mail and "@" not in mail:
+            raise ValueError("El correo de contacto debe incluir @.")
+        if tel and mail:
+            return f"{tel} | {mail}"
+        return tel or mail
 
     @staticmethod
     def _separar_contacto(contacto: str) -> tuple[str, str]:
@@ -36,6 +40,8 @@ class AdaptadorServicioEstacionamiento:
         if " | " in texto:
             tel, mail = texto.split(" | ", 1)
             return tel.strip(), mail.strip()
+        if "@" in texto:
+            return "", texto
         return texto, ""
 
     def registrar_vehiculo(
