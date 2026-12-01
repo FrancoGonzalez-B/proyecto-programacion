@@ -1,6 +1,6 @@
 ﻿import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from interfaz.adaptador_servicio import AdaptadorServicioEstacionamiento
@@ -16,6 +16,41 @@ from servicios.estacionamiento import ServicioEstacionamiento
 
 
 class TestReportesYAdaptador(unittest.TestCase):
+    def crear_adaptador(self) -> AdaptadorServicioEstacionamiento:
+        directorio = tempfile.TemporaryDirectory()
+        self.addCleanup(directorio.cleanup)
+        repo = RepositorioSQLite(Path(directorio.name) / "test.db")
+        self.addCleanup(repo.cerrar)
+        servicio = ServicioEstacionamiento(repo, tarifa_minuto=50, tarifa_diaria=4000, tarifa_mensual=35000)
+        return AdaptadorServicioEstacionamiento(servicio, repo)
+
+    def test_pago_mensual_se_registra_al_contratar(self) -> None:
+        adaptador = self.crear_adaptador()
+        adaptador.registrar_vehiculo("AA1122", "Ana Perez", "12345678")
+
+        antes = datetime.now()
+        inicio = antes + timedelta(days=7)
+        adaptador.contratar_suscripcion("AA1122", inicio)
+        despues = datetime.now()
+
+        pago, = adaptador.obtener_pagos()
+        self.assertLessEqual(antes, pago["fecha_pago"])
+        self.assertLessEqual(pago["fecha_pago"], despues)
+        self.assertEqual(pago["monto"], 35000)
+
+    def test_historial_muestra_pago_de_cada_estadia_y_duracion_real(self) -> None:
+        adaptador = self.crear_adaptador()
+        adaptador.registrar_vehiculo("AA1122", "Ana Perez", "12345678")
+        ingreso = datetime(2026, 11, 1, 8, 0)
+
+        for segundos in (30, 70):
+            adaptador.registrar_ingreso("AA1122", "minuto", ingreso)
+            adaptador.registrar_salida("AA1122", ingreso + timedelta(seconds=segundos))
+
+        estadias = adaptador.obtener_historial_estadias()
+        self.assertEqual([e["monto_cobrado"] for e in estadias], [50, 100])
+        self.assertEqual([e["duracion_texto"] for e in estadias], ["0:00:30", "0:01:10"])
+
     def test_pureza_y_limites_exclusivos(self) -> None:
         pagos_originales = [
             {"id_pago": "#1", "patente": "ABCD12", "modalidad": "mensual", "fecha_pago": datetime(2026, 11, 1, 8, 0), "monto": 35000},
@@ -58,7 +93,8 @@ class TestReportesYAdaptador(unittest.TestCase):
                 self.assertEqual(vehs[0]["telefono"], "+56912345678")
                 self.assertEqual(vehs[0]["correo"], "ana@uct.cl")
 
-                adaptador.contratar_suscripcion("AA1122", datetime(2026, 11, 1, 8, 0))
+                inicio = datetime(2026, 11, 1, 8, 0)
+                adaptador.contratar_suscripcion("AA1122", inicio, fecha_pago=inicio)
                 adaptador.registrar_ingreso("AA1122", None, datetime(2026, 11, 5, 9, 0))
                 res_sal = adaptador.registrar_salida("AA1122", datetime(2026, 11, 5, 11, 0))
                 self.assertEqual(res_sal["modalidad"], "mensual")
@@ -70,9 +106,7 @@ class TestReportesYAdaptador(unittest.TestCase):
                 self.assertEqual(len(transformar_pagos_a_filas(pagos)), 1)
                 self.assertEqual(resumir_recaudacion(pagos)["total_general"], 35000)
             finally:
-                motor = getattr(repo, "_RepositorioSQLite__motor", None)
-                if motor is not None:
-                    motor.dispose()
+                repo.cerrar()
 
 
 if __name__ == "__main__":

@@ -509,6 +509,20 @@ class RepositorioSQLite:
                 for modelo in sesion.scalars(consulta)
             ]
 
+    def listar_estadias_con_monto(self) -> list[tuple[Estadia, int]]:
+        """Devuelve cada estadía con su pago registrado, o cero si no tiene pago."""
+
+        consulta = (
+            select(ModeloEstadia, ModeloPago.monto)
+            .outerjoin(ModeloPago, ModeloPago.estadia_id == ModeloEstadia.id)
+            .order_by(ModeloEstadia.ingreso, ModeloEstadia.id)
+        )
+        with self.__fabrica_sesiones() as sesion:
+            return [
+                (self.__convertir_estadia(modelo), monto if monto is not None else 0)
+                for modelo, monto in sesion.execute(consulta)
+            ]
+
     def listar_estadias_cerradas(self) -> list[Estadia]:
         """Recupera exclusivamente estadias finalizadas."""
 

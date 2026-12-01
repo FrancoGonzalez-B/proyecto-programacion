@@ -2,9 +2,13 @@
 from typing import Any, Dict, List, Optional
 
 from dominio.cobros import Modalidad
-from dominio.entidades import Estadia, Pago, Suscripcion, Vehiculo
+from dominio.entidades import Estadia, Suscripcion, Vehiculo
 from persistencia.repositorio import RepositorioSQLite
 from servicios.estacionamiento import ServicioEstacionamiento
+
+
+def _formatear_duracion(duracion: timedelta) -> str:
+    return str(duracion).replace(" days, ", " días, ").replace(" day, ", " día, ")
 
 
 class AdaptadorServicioEstacionamiento:
@@ -33,17 +37,6 @@ class AdaptadorServicioEstacionamiento:
             tel, mail = texto.split(" | ", 1)
             return tel.strip(), mail.strip()
         return texto, ""
-
-    @staticmethod
-    def _formatear_duracion(duracion: timedelta, modalidad: Modalidad) -> str:
-        segundos = max(0, int(duracion.total_seconds()))
-        if modalidad is Modalidad.DIARIA:
-            dias = max(1, (segundos + 86399) // 86400) if segundos > 0 else 1
-            return f"{dias} día(s)"
-        minutos = max(1, (segundos + 59) // 60) if segundos > 0 else 1
-        if modalidad is Modalidad.MENSUAL:
-            return f"{minutos} min (Cubierta)"
-        return f"{minutos} min"
 
     def registrar_vehiculo(
         self,
@@ -103,7 +96,7 @@ class AdaptadorServicioEstacionamiento:
         fecha_inicio: datetime,
         fecha_pago: Optional[datetime] = None,
     ) -> Dict[str, Any]:
-        pago_ts = fecha_pago if fecha_pago is not None else fecha_inicio
+        pago_ts = fecha_pago if fecha_pago is not None else datetime.now()
         susc: Suscripcion = self._servicio.contratar_suscripcion(
             patente,
             fecha_inicio,
@@ -148,7 +141,7 @@ class AdaptadorServicioEstacionamiento:
         return {
             "patente": pat_norm,
             "modalidad": resultado.modalidad.value,
-            "duracion_texto": self._formatear_duracion(resultado.duracion, resultado.modalidad),
+            "duracion_texto": _formatear_duracion(resultado.duracion),
             "monto_cobrado": resultado.monto,
         }
 
@@ -166,23 +159,12 @@ class AdaptadorServicioEstacionamiento:
         return presentes
 
     def obtener_historial_estadias(self) -> List[Dict[str, Any]]:
-        pagos_estadias: Dict[tuple[str, datetime], int] = {}
-        for p in self._repositorio.listar_pagos():
-            if isinstance(p.origen, Estadia):
-                pagos_estadias[(p.origen.patente, p.origen.ingreso)] = p.monto
-
         filas: List[Dict[str, Any]] = []
-        for idx, est in enumerate(self._repositorio.listar_estadias(), start=1):
+        for idx, (est, monto) in enumerate(self._repositorio.listar_estadias_con_monto(), start=1):
             if est.salida is None:
                 dur_txt = "En curso"
-                monto = 0
             else:
-                dur_txt = self._formatear_duracion(est.salida - est.ingreso, est.modalidad)
-                monto = (
-                    0
-                    if est.modalidad is Modalidad.MENSUAL
-                    else pagos_estadias.get((est.patente, est.ingreso), 0)
-                )
+                dur_txt = _formatear_duracion(est.salida - est.ingreso)
 
             filas.append(
                 {
