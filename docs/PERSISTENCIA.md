@@ -33,6 +33,8 @@ Entorno de desarrollo verificado:
 | persistencia/repositorio.py | Operaciones y consultas |
 | tests/test_modelos.py | Pruebas de integridad relacional |
 | tests/test_persistencia.py | Pruebas del repositorio y transacciones |
+| tests/test_patentes.py | Validación estructural en dominio y ORM |
+| tests/test_crud_vehiculos.py | CRUD en memoria, SQLite y adaptador |
 | scripts/generar_datos.py | Generacion de datos de demostracion |
 | requirements.txt | Dependencias externas |
 
@@ -155,6 +157,8 @@ classDiagram
         -fabrica_sesiones
         +guardar_vehiculo()
         +buscar_vehiculo()
+        +actualizar_vehiculo(patente_original, vehiculo)
+        +eliminar_vehiculo(patente)
         +listar_vehiculos()
         +buscar_estadia_activa()
         +abrir_estadia()
@@ -201,6 +205,7 @@ RepositorioEstacionamiento sin requerir herencia explicita.
 - Patente como clave primaria.
 - Patente no vacia.
 - Patente normalizada.
+- CHECK `ck_vehiculo_patente_formato_chileno` en tablas nuevas: dos letras y cuatro dígitos, cuatro letras y dos dígitos, dos letras y tres dígitos o tres letras y dos dígitos.
 - Responsable y contacto obligatorios.
 
 ### Estadias
@@ -519,3 +524,11 @@ Las pruebas verifican:
 - El adaptador Tkinter consulta las estadias junto con su pago asociado
   mediante `listar_estadias_con_monto()`. Los pagos se consultan por
   separado para el reporte de recaudacion.
+
+## 17. Actualización y eliminación de vehículos
+
+`actualizar_vehiculo(patente_original, vehiculo)` y `eliminar_vehiculo(patente)` usan el contexto de transacción existente con `BEGIN IMMEDIATE`. Se comprueba si hay estadías o suscripciones antes de cambiar la clave primaria o eliminar el vehículo. Los pagos tienen uno de esos dos orígenes, por lo que quedan protegidos. Se permite actualizar responsable y contacto aun con historial. Se rechazan patentes duplicadas y registros inexistentes.
+
+La validación estructural no acredita una inscripción oficial. `create_all()` no incorpora el nuevo CHECK a tablas existentes. Para demostraciones se recomienda una base nueva, sin sobrescribir la anterior; una base con datos reales requiere respaldo y migración explícita.
+
+La verificación posterior añade 19 pruebas de patentes y 29 de CRUD. La suite integrada actual aprobó 110 pruebas en macOS; véase [evidencia](EVIDENCIA.md).

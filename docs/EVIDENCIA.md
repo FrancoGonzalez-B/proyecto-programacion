@@ -33,3 +33,17 @@ La ejecución usa los widgets y las acciones de los formularios de Tkinter con u
 ## Base de demostración
 
 La base se generó por separado con `python -B -m scripts.generar_datos --ruta demo.db`. Al abrir esa ruta, se recuperaron 6 vehículos, 7 estadías, 2 suscripciones y 4 pagos por $77.000. Se comprobó que los seis contactos de la demostración aparecen en la columna Correo y que ambos filtros muestran un aviso y conservan la vista anterior al recibir un rango invertido.
+
+## Verificación posterior en macOS — 1 de diciembre de 2026
+
+Resultados de la ampliación de validación y CRUD, conservando arriba la evidencia histórica de Windows. En el entorno macOS del integrante responsable de persistencia se ejecutó:
+
+```text
+python -B -m unittest discover -s tests -v
+Ran 110 tests in 0.310s
+OK
+```
+
+Distribución: 18 modelos, 26 persistencia, 11 servicio, 7 reportes y adaptación, 19 patentes y 29 CRUD. Las 29 pruebas específicas de CRUD se aprobaron en 0.091 s. El commit de testing es `b1ec961`.
+
+Se volvió a ejecutar `python -B -m scripts.verificar_tkinter` y se obtuvieron los mismos ocho mensajes correspondientes a los nueve casos originales indicados arriba, incluido el total de $47.100 y la reapertura de SQLite. El integrante informó además que el CRUD gráfico funciona correctamente. Esta comprobación manual no equivale a una prueba automatizada de cada botón nuevo.

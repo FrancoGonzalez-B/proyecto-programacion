@@ -7,8 +7,16 @@ Proyecto de Programación 2. La aplicación de escritorio sirve para registrar v
 | Integrante | GitHub | Aporte |
 | --- | --- | --- |
 | Franco González | [@FrancoGonzalez-B](https://github.com/FrancoGonzalez-B) | Reglas de cobro, clases de dominio y servicio de estacionamiento |
-| Gabriel Rivas | [@Nvyffrvn19](https://github.com/Nvyffrvn19) | Base de datos, repositorio SQLite y datos de demostración |
+| Gabriel Rivas | [@Nvyffrvn19](https://github.com/Nvyffrvn19) | Base de datos, repositorio SQLite, datos de demostración y ampliación posterior de validación y CRUD de vehículos |
 | Sebastian SanMartin | [@HermoSanMartin](https://github.com/HermoSanMartin) | Ventanas de Tkinter, filtros y reportes |
+
+## Gestión de vehículos
+
+En la pestaña Vehículos se puede registrar, consultar, editar y eliminar registros. Selecciona una fila para editar sus datos o solicitar su eliminación. Si tiene estadías o suscripciones asociadas, solo se permite modificar responsable y contacto; la patente y el registro se conservan para proteger el historial.
+
+Se aceptan cuatro estructuras de patente: dos letras y cuatro dígitos, cuatro letras y dos dígitos, dos letras y tres dígitos, o tres letras y dos dígitos. Se convierten a mayúsculas y se eliminan espacios, puntos y guiones. Esta validación estructural no verifica inscripción oficial ni cubre todas las series especiales.
+
+Las bases nuevas incorporan la restricción de formato en SQLite. Las bases existentes no se migran automáticamente: conserva un respaldo y utiliza una base nueva para demostraciones; los datos reales requieren una migración explícita.
 
 ## Tarifas acordadas
 
@@ -67,7 +75,7 @@ python -B -m unittest discover -s tests -v
 python -B -m scripts.verificar_tkinter
 ```
 
-El segundo comando necesita una sesión gráfica. Ejecuta los formularios de Tkinter con una base SQLite temporal.
+La suite actual contiene 110 pruebas automatizadas. El segundo comando necesita una sesión gráfica. Ejecuta los formularios de Tkinter con una base SQLite temporal.
 
 - [Informe técnico](docs/INFORME.md)
 - [Nueve casos de verificación](docs/PRUEBAS.md)
